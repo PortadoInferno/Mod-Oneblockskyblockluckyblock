@@ -10,7 +10,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -51,36 +50,40 @@ public final class LuckyBlockOneBlock {
         modBus.addListener(this::addCreative);
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
         NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
-        LOGGER.info("LuckyBlock OneBlock initialized.");
+        NeoForge.EVENT_BUS.addListener(this::onPlayerRespawn);
+        LOGGER.info("LuckyBlock OneBlock 2.0.0 initialized.");
+    }
+
+    private void ensureOneBlock(ServerLevel level) {
+        if (level.getBlockState(ONEBLOCK_POS).isAir()) {
+            level.setBlock(ONEBLOCK_POS, LUCKY_BLOCK.get().defaultBlockState(), 3);
+            LOGGER.info("Placed the single starting Lucky Block at {}.", ONEBLOCK_POS);
+        }
+    }
+
+    private void moveToOneBlock(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        ensureOneBlock(level);
+        player.teleportTo(ONEBLOCK_POS.getX() + 0.5, ONEBLOCK_POS.getY() + 1.15, ONEBLOCK_POS.getZ() + 0.5);
+        player.fallDistance = 0;
     }
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(player.level() instanceof ServerLevel level)) return;
+        moveToOneBlock(player);
+        player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Estás sozinho no vazio. Parte o único bloco!"));
+    }
 
-        // Only one block exists at the start: no dirt, grass platform, or surrounding island.
-        // This runs only when the OneBlock position has not already been initialized.
-        if (level.getBlockState(ONEBLOCK_POS).isAir()) {
-            level.setBlock(ONEBLOCK_POS, LUCKY_BLOCK.get().defaultBlockState(), 3);
-            LOGGER.info("Placed the initial single Lucky Block at {}.", ONEBLOCK_POS);
-        }
-        player.teleportTo(ONEBLOCK_POS.getX() + 0.5, ONEBLOCK_POS.getY() + 1.15, ONEBLOCK_POS.getZ() + 0.5);
-        player.fallDistance = 0;
-        player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Parte o único bloco e enfrenta o que sair!"));
+    private void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) moveToOneBlock(player);
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(net.minecraft.commands.Commands.literal("luckyblock")
                 .then(net.minecraft.commands.Commands.literal("start").executes(context -> {
-                    var source = context.getSource();
-                    var level = source.getLevel();
-                    var player = source.getPlayerOrException();
-                    if (level.getBlockState(ONEBLOCK_POS).isAir()) {
-                        level.setBlock(ONEBLOCK_POS, LUCKY_BLOCK.get().defaultBlockState(), 3);
-                    }
-                    player.teleportTo(ONEBLOCK_POS.getX() + .5, ONEBLOCK_POS.getY() + 1.15, ONEBLOCK_POS.getZ() + .5);
-                    player.fallDistance = 0;
-                    source.sendSuccess(() -> Component.literal("OneBlock iniciado: existe apenas um Lucky Block."), false);
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    moveToOneBlock(player);
+                    context.getSource().sendSuccess(() -> Component.literal("OneBlock reiniciado: apenas um Lucky Block no vazio."), false);
                     return 1;
                 })));
     }

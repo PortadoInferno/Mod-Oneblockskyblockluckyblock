@@ -122,13 +122,13 @@ jobs:
           base64 -d "$GITHUB_WORKSPACE/build-patches/lucky_block.png.b64" > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/textures/block/lucky_block.png"
 
       - name: Build mod
-        run: gradle --no-daemon build
+        run: gradle --no-daemon -Pmod_version=2.0.0 build
         working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: LuckyBlockOneBlock-Minecraft-26.4
+          name: LuckyBlockOneBlock-2.0.0-Minecraft-26.4
           path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14

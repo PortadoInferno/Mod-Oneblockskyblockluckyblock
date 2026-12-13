@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 @Mod(LuckyBlockOneBlock.MOD_ID)
 public final class LuckyBlockOneBlock {
     public static final String MOD_ID = "luckyblockoneblock";
-    private static final int ISLAND_Y = 100;
+    private static final BlockPos ONEBLOCK_POS = new BlockPos(0, 100, 0);
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
@@ -57,19 +57,16 @@ public final class LuckyBlockOneBlock {
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        BlockPos center = new BlockPos(0, ISLAND_Y, 0);
-        if (!level.getBlockState(center).isAir()) return;
-        // Classic YouTuber-style start: a tiny grass island suspended over an empty world.
-        for (int x = -2; x <= 2; x++) {
-            for (int z = -2; z <= 2; z++) {
-                level.setBlock(center.offset(x, -1, z), Blocks.DIRT.defaultBlockState(), 3);
-                level.setBlock(center.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-            }
+
+        // Only one block exists at the start: no dirt, grass platform, or surrounding island.
+        // This runs only when the OneBlock position has not already been initialized.
+        if (level.getBlockState(ONEBLOCK_POS).isAir()) {
+            level.setBlock(ONEBLOCK_POS, LUCKY_BLOCK.get().defaultBlockState(), 3);
+            LOGGER.info("Placed the initial single Lucky Block at {}.", ONEBLOCK_POS);
         }
-        level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
-        player.teleportTo(center.getX() + 0.5, center.getY() + 1.1, center.getZ() + 0.5);
-        player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Parte o bloco central e descobre o que calha!"));
-        LOGGER.info("Initialized OneBlock island.");
+        player.teleportTo(ONEBLOCK_POS.getX() + 0.5, ONEBLOCK_POS.getY() + 1.15, ONEBLOCK_POS.getZ() + 0.5);
+        player.fallDistance = 0;
+        player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Parte o único bloco e enfrenta o que sair!"));
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
@@ -78,14 +75,12 @@ public final class LuckyBlockOneBlock {
                     var source = context.getSource();
                     var level = source.getLevel();
                     var player = source.getPlayerOrException();
-                    BlockPos center = new BlockPos(0, ISLAND_Y, 0);
-                    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-                        level.setBlock(center.offset(x, -1, z), Blocks.DIRT.defaultBlockState(), 3);
-                        level.setBlock(center.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+                    if (level.getBlockState(ONEBLOCK_POS).isAir()) {
+                        level.setBlock(ONEBLOCK_POS, LUCKY_BLOCK.get().defaultBlockState(), 3);
                     }
-                    level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
-                    player.teleportTo(center.getX() + .5, center.getY() + 1.1, center.getZ() + .5);
-                    source.sendSuccess(() -> Component.literal("LuckyBlock OneBlock iniciado! Parte o bloco amarelo no centro."), false);
+                    player.teleportTo(ONEBLOCK_POS.getX() + .5, ONEBLOCK_POS.getY() + 1.15, ONEBLOCK_POS.getZ() + .5);
+                    player.fallDistance = 0;
+                    source.sendSuccess(() -> Component.literal("OneBlock iniciado: existe apenas um Lucky Block."), false);
                     return 1;
                 })));
     }

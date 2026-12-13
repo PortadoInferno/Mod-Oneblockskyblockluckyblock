@@ -49,6 +49,34 @@ jobs:
           cp "$GITHUB_WORKSPACE/build-patches/LuckyBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlock.java"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyEvents.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyEvents.java"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyBlockOneBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlockOneBlock.java"
+          # Register a selectable, genuinely empty overworld preset for the classic OneBlock start.
+          mkdir -p "$PROJECT_DIR/src/main/resources/data/luckyblockoneblock/worldgen/world_preset"
+          mkdir -p "$PROJECT_DIR/src/main/resources/data/minecraft/tags/worldgen/world_preset"
+          cat > "$PROJECT_DIR/src/main/resources/data/luckyblockoneblock/worldgen/world_preset/oneblock.json" <<'JSON'
+          {
+            "dimensions": {
+              "minecraft:overworld": {
+                "type": "minecraft:overworld",
+                "generator": {
+                  "type": "minecraft:flat",
+                  "settings": {
+                    "biome": "minecraft:the_void",
+                    "features": false,
+                    "lakes": false,
+                    "layers": [],
+                    "structure_overrides": []
+                  }
+                }
+              }
+            }
+          }
+          JSON
+          cat > "$PROJECT_DIR/src/main/resources/data/minecraft/tags/worldgen/world_preset/visible.json" <<'JSON'
+          {
+            "replace": false,
+            "values": [ "luckyblockoneblock:oneblock" ]
+          }
+          JSON
 
       - name: Build mod
         run: gradle --no-daemon build

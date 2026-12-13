@@ -48,9 +48,6 @@ public final class LuckyEvents {
         drop(level, pos, pool[RANDOM.nextInt(pool.length)]);
     }
 
-    private static EntityType<?> entityType(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(id));
-    }
 
     private static void mobWave(ServerLevel level, BlockPos pos) {
         String[] mobs = {"zombie", "skeleton", "spider", "creeper", "pillager"};
@@ -85,7 +82,7 @@ public final class LuckyEvents {
     }
 
     private static void spawn(ServerLevel level, String id, BlockPos pos) {
-        Entity entity = entityType(id).spawn(level, pos, EntitySpawnReason.TRIGGERED);
-        // EntityType.spawn performs initialization and insertion into the level.
+        BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(id))
+                .ifPresent(reference -> reference.value().spawn(level, pos, EntitySpawnReason.TRIGGERED));
     }
 }

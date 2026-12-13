@@ -29,8 +29,8 @@ public final class LuckyBlockOneBlock {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);
 
-    public static final DeferredBlock<Block> LUCKY_BLOCK = BLOCKS.register("lucky_block",
-            () -> new LuckyBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.8F).lightLevel(state -> 3)));
+    public static final DeferredBlock<Block> LUCKY_BLOCK = BLOCKS.registerBlock("lucky_block", LuckyBlock::new,
+            properties -> properties.mapColor(MapColor.COLOR_YELLOW).strength(0.8F).lightLevel(state -> 3));
     public static final DeferredItem<BlockItem> LUCKY_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("lucky_block", LUCKY_BLOCK);
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.luckyblockoneblock"))

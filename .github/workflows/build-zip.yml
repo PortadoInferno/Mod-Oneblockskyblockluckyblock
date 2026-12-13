@@ -49,9 +49,14 @@ jobs:
           cp "$GITHUB_WORKSPACE/build-patches/LuckyBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlock.java"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyEvents.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyEvents.java"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyBlockOneBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlockOneBlock.java"
-          # Register a selectable, genuinely empty overworld preset for the classic OneBlock start.
+          # Register a selectable empty Overworld preset.
           mkdir -p "$PROJECT_DIR/src/main/resources/data/luckyblockoneblock/worldgen/world_preset"
           mkdir -p "$PROJECT_DIR/src/main/resources/data/minecraft/tags/worldgen/world_preset"
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/blockstates"
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/models/block"
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/models/item"
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/textures/block"
+          mkdir -p "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/lang"
           cat > "$PROJECT_DIR/src/main/resources/data/luckyblockoneblock/worldgen/world_preset/oneblock.json" <<'JSON'
           {
             "dimensions": {
@@ -71,12 +76,31 @@ jobs:
             }
           }
           JSON
-          cat > "$PROJECT_DIR/src/main/resources/data/minecraft/tags/worldgen/world_preset/visible.json" <<'JSON'
+          cat > "$PROJECT_DIR/src/main/resources/data/minecraft/tags/worldgen/world_preset/normal.json" <<'JSON'
           {
             "replace": false,
             "values": [ "luckyblockoneblock:oneblock" ]
           }
           JSON
+          echo '{
+            "variants": {
+              "": { "model": "luckyblockoneblock:block/lucky_block" }
+            }
+          }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/blockstates/lucky_block.json"
+          echo '{
+            "parent": "minecraft:block/cube_all",
+            "textures": { "all": "luckyblockoneblock:block/lucky_block" }
+          }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/models/block/lucky_block.json"
+          echo '{
+            "parent": "luckyblockoneblock:block/lucky_block"
+          }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/models/item/lucky_block.json"
+          echo '{
+            "generator.luckyblockoneblock.oneblock": "OneBlock (Void)"
+          }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/lang/en_us.json"
+          echo '{
+            "generator.luckyblockoneblock.oneblock": "OneBlock (Void)"
+          }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/lang/pt_pt.json"
+          base64 -d "$GITHUB_WORKSPACE/build-patches/lucky_block.png.b64" > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/textures/block/lucky_block.png"
 
       - name: Build mod
         run: gradle --no-daemon build

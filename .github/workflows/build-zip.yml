@@ -48,6 +48,7 @@ jobs:
           echo "Project found at: $PROJECT_DIR"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlock.java"
           cp "$GITHUB_WORKSPACE/build-patches/LuckyEvents.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyEvents.java"
+          cp "$GITHUB_WORKSPACE/build-patches/LuckyBlockOneBlock.java" "$PROJECT_DIR/src/main/java/com/afonso/luckyblockoneblock/LuckyBlockOneBlock.java"
 
       - name: Build mod
         run: gradle --no-daemon build

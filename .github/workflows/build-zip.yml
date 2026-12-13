@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p source
           unzip -q LuckyBlockOneBlock-CloudBuild-26.4.zip -d source
-          BUILD_FILE="$(find source -type f \( -name build.gradle -o -name build.gradle.kts \) -print -quit)"
+          BUILD_FILE="$(find source -type f \\( -name build.gradle -o -name build.gradle.kts \\) -print -quit)"
           if [ -z "$BUILD_FILE" ]; then
             echo "Could not find build.gradle in the uploaded ZIP"
             find source -maxdepth 5 -type f | head -n 100
@@ -56,3 +56,5 @@ jobs:
           path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
+
+# Re-run after applying the compatibility patch set.

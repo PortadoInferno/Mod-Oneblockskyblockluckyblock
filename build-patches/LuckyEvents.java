@@ -2,7 +2,7 @@ package com.afonso.luckyblockoneblock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -49,7 +49,7 @@ public final class LuckyEvents {
     }
 
     private static EntityType<?> entityType(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.withDefaultNamespace(id));
+        return BuiltInRegistries.ENTITY_TYPE.get(Identifier.withDefaultNamespace(id));
     }
 
     private static void mobWave(ServerLevel level, BlockPos pos) {

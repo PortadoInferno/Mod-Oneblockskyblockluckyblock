@@ -137,6 +137,19 @@ jobs:
         run: gradle --no-daemon -Pmod_version=2.0.0 build
         working-directory: ${{ env.PROJECT_DIR }}
 
+      - name: Normalize published JAR filename
+        shell: bash
+        run: |
+          shopt -s nullglob
+          JARS=(build/libs/*.jar)
+          if [ "${#JARS[@]}" -ne 1 ]; then
+            echo "Expected exactly one mod JAR, found ${#JARS[@]}"
+            printf '%s\n' "${JARS[@]}"
+            exit 1
+          fi
+          mv "${JARS[0]}" build/libs/luckyblockoneblock-2.0.0.jar
+        working-directory: ${{ env.PROJECT_DIR }}
+
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:

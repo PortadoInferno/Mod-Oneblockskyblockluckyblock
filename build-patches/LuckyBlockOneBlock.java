@@ -1,20 +1,24 @@
 package com.afonso.luckyblockoneblock;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -24,6 +28,8 @@ import org.slf4j.Logger;
 @Mod(LuckyBlockOneBlock.MOD_ID)
 public final class LuckyBlockOneBlock {
     public static final String MOD_ID = "luckyblockoneblock";
+    private static final String STARTED_TAG = MOD_ID + ".oneblock_started";
+    private static final int ISLAND_Y = 100;
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
@@ -45,8 +51,29 @@ public final class LuckyBlockOneBlock {
         TABS.register(modBus);
         modBus.addListener(this::addCreative);
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
-        // Do not dereference DeferredRegister holders here: registry binding happens later.
-        LOGGER.info("LuckyBlock OneBlock initialization registered.");
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLogin);
+        LOGGER.info("LuckyBlock OneBlock initialized.");
+    }
+
+    private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        if (player.getTags().contains(STARTED_TAG)) return;
+
+        BlockPos center = new BlockPos(0, ISLAND_Y, 0);
+        // Classic YouTuber-style start: a tiny grass island suspended over an empty world.
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                level.setBlock(center.offset(x, -1, z), Blocks.DIRT.defaultBlockState(), 3);
+                level.setBlock(center.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
+        level.setDefaultSpawnPos(center.above(2), 0.0F);
+        player.addTag(STARTED_TAG);
+        player.teleportTo(center.getX() + 0.5, center.getY() + 1.1, center.getZ() + 0.5);
+        player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Parte o bloco central e descobre o que calha!"));
+        LOGGER.info("Initialized OneBlock island for {}", player.getGameProfile().getName());
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
@@ -55,16 +82,15 @@ public final class LuckyBlockOneBlock {
                     var source = context.getSource();
                     var level = source.getLevel();
                     var player = source.getPlayerOrException();
-                    var playerBlock = net.minecraft.core.BlockPos.containing(player.position());
-                    var center = new net.minecraft.core.BlockPos(playerBlock.getX(), 180, playerBlock.getZ());
-                    for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
-                        level.setBlock(center.offset(x, -1, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 3);
-                        if (Math.abs(x) == 3 || Math.abs(z) == 3)
-                            level.setBlock(center.offset(x, -2, z), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState(), 3);
+                    BlockPos center = new BlockPos(0, ISLAND_Y, 0);
+                    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+                        level.setBlock(center.offset(x, -1, z), Blocks.DIRT.defaultBlockState(), 3);
+                        level.setBlock(center.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
                     }
                     level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
-                    player.teleportTo(center.getX() + .5, center.getY() + 2, center.getZ() + .5);
-                    source.sendSuccess(() -> Component.literal("LuckyBlock OneBlock iniciado! Parte o bloco amarelo para receber eventos."), false);
+                    player.teleportTo(center.getX() + .5, center.getY() + 1.1, center.getZ() + .5);
+                    player.addTag(STARTED_TAG);
+                    source.sendSuccess(() -> Component.literal("LuckyBlock OneBlock iniciado! Parte o bloco amarelo no centro."), false);
                     return 1;
                 })));
     }

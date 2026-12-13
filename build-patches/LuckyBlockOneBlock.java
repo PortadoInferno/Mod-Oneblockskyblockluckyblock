@@ -28,7 +28,6 @@ import org.slf4j.Logger;
 @Mod(LuckyBlockOneBlock.MOD_ID)
 public final class LuckyBlockOneBlock {
     public static final String MOD_ID = "luckyblockoneblock";
-    private static final String STARTED_TAG = MOD_ID + ".oneblock_started";
     private static final int ISLAND_Y = 100;
     public static final Logger LOGGER = LogUtils.getLogger();
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
@@ -58,9 +57,8 @@ public final class LuckyBlockOneBlock {
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
-        if (player.getTags().contains(STARTED_TAG)) return;
-
         BlockPos center = new BlockPos(0, ISLAND_Y, 0);
+        if (!level.getBlockState(center).isAir()) return;
         // Classic YouTuber-style start: a tiny grass island suspended over an empty world.
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
@@ -69,11 +67,9 @@ public final class LuckyBlockOneBlock {
             }
         }
         level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
-        level.setDefaultSpawnPos(center.above(2), 0.0F);
-        player.addTag(STARTED_TAG);
         player.teleportTo(center.getX() + 0.5, center.getY() + 1.1, center.getZ() + 0.5);
         player.sendSystemMessage(Component.literal("§6§lLUCKY BLOCK ONEBLOCK §e— Parte o bloco central e descobre o que calha!"));
-        LOGGER.info("Initialized OneBlock island for {}", player.getGameProfile().getName());
+        LOGGER.info("Initialized OneBlock island.");
     }
 
     private void registerCommands(RegisterCommandsEvent event) {
@@ -89,7 +85,6 @@ public final class LuckyBlockOneBlock {
                     }
                     level.setBlock(center, LUCKY_BLOCK.get().defaultBlockState(), 3);
                     player.teleportTo(center.getX() + .5, center.getY() + 1.1, center.getZ() + .5);
-                    player.addTag(STARTED_TAG);
                     source.sendSuccess(() -> Component.literal("LuckyBlock OneBlock iniciado! Parte o bloco amarelo no centro."), false);
                     return 1;
                 })));

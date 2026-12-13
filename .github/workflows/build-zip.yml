@@ -147,7 +147,9 @@ jobs:
             printf '%s\n' "${JARS[@]}"
             exit 1
           fi
-          mv "${JARS[0]}" build/libs/luckyblockoneblock-2.0.0.jar
+          if [ "$(basename "${JARS[0]}")" != "luckyblockoneblock-2.0.0.jar" ]; then
+            mv "${JARS[0]}" build/libs/luckyblockoneblock-2.0.0.jar
+          fi
         working-directory: ${{ env.PROJECT_DIR }}
 
       - name: Upload mod JAR

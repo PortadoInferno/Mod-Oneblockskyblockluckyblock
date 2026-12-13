@@ -120,6 +120,18 @@ jobs:
             "generator.luckyblockoneblock.oneblock": "OneBlock (Void)"
           }' > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/lang/pt_pt.json"
           base64 -d "$GITHUB_WORKSPACE/build-patches/lucky_block.png.b64" > "$PROJECT_DIR/src/main/resources/assets/luckyblockoneblock/textures/block/lucky_block.png"
+          # Set the published mod metadata and Gradle archive version consistently.
+          if [ -f "$PROJECT_DIR/src/main/resources/META-INF/neoforge.mods.toml" ]; then
+            sed -i -E 's/version="[^"]+"/version="2.0.0"/' "$PROJECT_DIR/src/main/resources/META-INF/neoforge.mods.toml"
+          fi
+          if [ -f "$PROJECT_DIR/gradle.properties" ]; then
+            if grep -q '^mod_version=' "$PROJECT_DIR/gradle.properties"; then
+              sed -i 's/^mod_version=.*/mod_version=2.0.0/' "$PROJECT_DIR/gradle.properties"
+            fi
+          fi
+          if [ -f "$PROJECT_DIR/build.gradle" ]; then
+            sed -i -E "s/version[[:space:]]*=[[:space:]]*['\"][^'\"]+['\"]/version = '2.0.0'/" "$PROJECT_DIR/build.gradle"
+          fi
 
       - name: Build mod
         run: gradle --no-daemon -Pmod_version=2.0.0 build

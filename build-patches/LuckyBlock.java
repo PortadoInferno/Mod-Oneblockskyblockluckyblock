@@ -14,7 +14,7 @@ public final class LuckyBlock extends Block {
     @Override
     public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state,
                               BlockEntity blockEntity, ItemStack destroyedWith) {
-        super.playerDestroy(level, player, pos, state, blockEntity, destroyedWith);
+        // Infinite OneBlock: never drop the generator block itself.
         level.setBlock(pos, defaultBlockState(), 3);
         LuckyEvents.trigger(level, player, pos);
     }

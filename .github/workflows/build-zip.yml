@@ -5,6 +5,7 @@ on:
     paths:
       - 'LuckyBlockOneBlock-CloudBuild-26.4.zip'
       - '.github/workflows/build-zip.yml'
+      - 'build-patches/**'
   workflow_dispatch:
 
 permissions:
